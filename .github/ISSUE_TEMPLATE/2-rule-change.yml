@@ -1,0 +1,36 @@
+name: Propose a rule change or a new rule
+description: Change what a rule requires, its level or scope, or add a new rule. Discuss here before opening a pull request.
+labels: ["rule-change"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Rule changes alter every user's score, so they are discussed before a pull request. See CONTRIBUTING.md → "Writing or changing a rule".
+  - type: input
+    id: rule
+    attributes:
+      label: Rule ID (or "new" and the dimension)
+      placeholder: e.g. HST-11, or "new, Security"
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Proposed change
+      description: What the rule should require, and at what level (MUST / SHOULD).
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Public source
+      description: The MCP specification or another public standard or document that supports the requirement.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Who is affected
+      description: Which kinds of servers would score differently (stack, transport, deployment model, exposure), and in which direction.
+    validations:
+      required: true

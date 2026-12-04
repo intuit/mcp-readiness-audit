@@ -1,0 +1,62 @@
+# Behaviour evals: run the audit headless with a chosen tool against the fixture repos in tests/fixtures/
+# and check report.json (scripts/run_evals.py). Needs a model API key, so it runs on demand by a
+# maintainer, not on pull requests from forks (GitHub does not pass secrets to those).
+# Reference workflow: copy it to .github/workflows/evals.yml to enable it, and pin the actions to commit SHAs.
+# The install commands are starting points; check each tool's docs (docs/SUPPORTED_TOOLS.md).
+name: Evals
+
+on:
+  workflow_dispatch:
+    inputs:
+      tool:
+        description: Tool that runs the audit
+        type: choice
+        options: [claude, codex, gemini, cursor, copilot]
+        default: claude
+      include_slow:
+        description: Also run full audits (slower, more model usage)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install "jsonschema==4.23.0"
+      # Workflow inputs reach the shell only through environment variables, never as inline expressions in run steps.
+      - name: Install the tool
+        env:
+          TOOL: ${{ inputs.tool }}
+        run: |
+          case "$TOOL" in
+            claude)  npm install -g @anthropic-ai/claude-code ;;
+            codex)   npm install -g @openai/codex ;;
+            gemini)  npm install -g @google/gemini-cli ;;
+            copilot) npm install -g @github/copilot ;;
+            cursor)  curl -fsS https://cursor.com/install | bash && echo "$HOME/.local/bin" >> "$GITHUB_PATH" ;;
+            *)       echo "unsupported tool: $TOOL" >&2; exit 1 ;;
+          esac
+      - name: Run evals
+        env:
+          TOOL: ${{ inputs.tool }}
+          INCLUDE_SLOW: ${{ inputs.include_slow }}
+          ANTHROPIC_API_KEY: ${{ inputs.tool == 'claude' && secrets.ANTHROPIC_API_KEY || '' }}
+          CODEX_API_KEY: ${{ inputs.tool == 'codex' && secrets.CODEX_API_KEY || '' }}
+          GEMINI_API_KEY: ${{ inputs.tool == 'gemini' && secrets.GEMINI_API_KEY || '' }}
+          CURSOR_API_KEY: ${{ inputs.tool == 'cursor' && secrets.CURSOR_API_KEY || '' }}
+          COPILOT_GITHUB_TOKEN: ${{ inputs.tool == 'copilot' && secrets.COPILOT_GITHUB_TOKEN || '' }}
+        run: |
+          args=(--tool "$TOOL")
+          if [ "$INCLUDE_SLOW" = "true" ]; then args+=(--include-slow); fi
+          python scripts/run_evals.py "${args[@]}"

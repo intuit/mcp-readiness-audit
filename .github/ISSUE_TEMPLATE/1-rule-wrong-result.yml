@@ -1,0 +1,46 @@
+name: A rule gave a wrong result
+description: An audit scored a rule PASS, FAIL, PARTIAL, N/A or MANUAL when it should not have.
+labels: ["rule-result"]
+body:
+  - type: input
+    id: rule
+    attributes:
+      label: Rule ID
+      placeholder: e.g. SEC-17
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Rulebook revision and plugin version
+      description: From the report footer, or `audit.rulebook_revision` in report.json.
+      placeholder: e.g. 2026-12-02.1, plugin 1.8.1
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Tool and model that ran the audit
+      placeholder: e.g. Codex CLI with <model>, Claude Code with <model>
+    validations:
+      required: true
+  - type: input
+    id: repo
+    attributes:
+      label: Repo and commit audited
+      description: A public repo is easiest to reproduce. For a private repo, describe the relevant code instead.
+  - type: textarea
+    id: finding
+    attributes:
+      label: The finding
+      description: Paste the finding from report.json (status, evidence, note). Remove anything confidential.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What the result should have been, and why
+      description: Point to the rule text (Check, Applies when or Decision procedure) that supports your reading.
+    validations:
+      required: true

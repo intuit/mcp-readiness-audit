@@ -1,0 +1,13 @@
+{
+  "name": "mcp-readiness-audit",
+  "version": "1.8.4",
+  "description": "Audit MCP server or MCP client repos against the MCP Definition of Done: 14 dimensions with a per-dimension scorecard, MUST/SHOULD violations, and file:line evidence. Not for general code review, security review, or non-MCP services.",
+  "skills": [
+    "./skills/mcp-readiness-audit"
+  ],
+  "author": {
+    "name": "mcp-readiness-audit maintainers"
+  },
+  "repository": "https://github.com/intuit/mcp-readiness-audit",
+  "license": "Apache-2.0"
+}

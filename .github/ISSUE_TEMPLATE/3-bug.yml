@@ -1,0 +1,36 @@
+name: Bug in the skill or the report
+description: The audit failed, skipped a phase, wrote an invalid report.json, or misbehaved in a tool.
+labels: ["bug"]
+body:
+  - type: input
+    id: host
+    attributes:
+      label: Tool, version and model
+      placeholder: e.g. Gemini CLI <version> with <model>
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Plugin version or commit of this repo
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: How you ran it
+      placeholder: e.g. /mcp-readiness-audit --out dod-report, or a headless command
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Relevant output
+      description: Error text, or the part of report.md / report.json that is wrong. Remove anything confidential.
+      render: text

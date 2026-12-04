@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/intuit/mcp-readiness-audit/plugin/skills/mcp-readiness-audit/report.schema.json",
+  "title": "MCP Readiness Audit report.json (contract v1)",
+  "type": "object",
+  "required": ["schema_version", "repo", "audit", "summary"],
+  "if": { "properties": { "summary": { "properties": { "overall": { "type": "integer" } } } } },
+  "then": { "required": ["dimensions", "findings"] },
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^1\\.[0-9]+$" },
+    "repo": {
+      "type": "object",
+      "required": ["name", "path"],
+      "properties": {
+        "name": { "type": "string" },
+        "commit": { "type": ["string", "null"] },
+        "path": { "type": "string" }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "required": ["audited_at", "model", "rulebook_revision"],
+      "properties": {
+        "audited_at": { "type": "string" },
+        "model": { "type": "string" },
+        "rulebook_revision": { "type": "string" },
+        "rulebook_extracted": { "type": "string" },
+        "method": { "enum": ["fanout", "sequential-groups", "single-pass"] },
+        "previous": {
+          "type": "object",
+          "properties": {
+            "audited_at": { "type": "string" },
+            "commit": { "type": ["string", "null"] },
+            "overall": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+            "must_violations": { "type": "integer", "minimum": 0 },
+            "rulebook_revision": { "type": "string" },
+            "method": { "enum": ["fanout", "sequential-groups", "single-pass"] }
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["overall", "must_violations"],
+      "properties": {
+        "overall": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "must_violations": { "type": "integer", "minimum": 0 },
+        "must_partials": { "type": "integer", "minimum": 0 },
+        "should_gaps": { "type": "integer", "minimum": 0 },
+        "unscored_rules": { "type": "integer", "minimum": 0 },
+        "unscored_gaps": { "type": "integer", "minimum": 0 },
+        "manual_needed": { "type": "integer", "minimum": 0 },
+        "rules_total": { "type": "integer", "minimum": 0 },
+        "rules_scored": { "type": "integer", "minimum": 0 },
+        "verdict": { "type": "string", "maxLength": 160 }
+      }
+    },
+    "repo_profile": {
+      "type": "object",
+      "properties": {
+        "stack": { "type": "string" },
+        "shape": { "enum": ["server", "client", "both"] },
+        "colocated": { "type": "boolean" },
+        "transport": { "type": "array", "items": { "type": "string" } },
+        "exposure": { "enum": ["internal", "external"] },
+        "deployment_model": { "enum": ["operated-service", "distributed-software"] },
+        "exposure_basis": { "enum": ["detected", "flag"] },
+        "planned_exposure": { "enum": ["external"] },
+        "tools": {
+          "type": "object",
+          "properties": {
+            "total": { "type": "integer", "minimum": 0 },
+            "read": { "type": "integer", "minimum": 0 },
+            "write": { "type": "integer", "minimum": 0 },
+            "destructive": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "ci_present": { "type": "boolean" },
+        "runbook_present": { "type": "boolean" }
+      }
+    },
+    "dimensions": {
+      "type": "array",
+      "minItems": 14,
+      "maxItems": 14,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "scoreable", "must", "should", "counts"],
+        "properties": {
+          "id": { "enum": ["NAM","SRV","SEC","GOV","VER","FLG","TOOL","TST","EVAL","CLI","CI","OBS","HST","RUN"] },
+          "name": { "type": "string" },
+          "scoreable": { "type": "boolean" },
+          "must": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+          "should": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+          "counts": {
+            "type": "object",
+            "required": ["pass", "fail", "partial", "na", "manual"],
+            "properties": {
+              "pass": { "type": "integer", "minimum": 0 },
+              "fail": { "type": "integer", "minimum": 0 },
+              "partial": { "type": "integer", "minimum": 0 },
+              "na": { "type": "integer", "minimum": 0 },
+              "manual": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "top_gap": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule", "dimension", "level", "status"],
+        "properties": {
+          "rule": { "type": "string", "pattern": "^[A-Z]+-[0-9]+$" },
+          "dimension": { "enum": ["NAM","SRV","SEC","GOV","VER","FLG","TOOL","TST","EVAL","CLI","CI","OBS","HST","RUN"] },
+          "title": { "type": "string" },
+          "priority": { "enum": ["P0", "P1", "P2", "P3"] },
+          "level": { "enum": ["MUST", "MUST NOT", "SHOULD"] },
+          "status": { "enum": ["PASS", "FAIL", "PARTIAL", "N/A", "MANUAL"] },
+          "evidence": { "type": ["string", "null"] },
+          "note": { "type": ["string", "null"] },
+          "fix": { "type": ["string", "null"] },
+          "standard": { "type": "string", "pattern": "^rules/[a-z0-9-]+\\.md$" },
+          "breaking_risk": { "enum": ["breaking", "caution"] },
+          "scored": { "const": false },
+          "manual_kind": { "enum": ["repo-cannot-prove", "unverified"] },
+          "source": { "enum": ["procedure", "judgment", "facts"] }
+        }
+      }
+    },
+    "deltas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule", "from", "to", "reason"],
+        "properties": {
+          "rule": { "type": "string", "pattern": "^[A-Z]+-[0-9]+$" },
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "reason": { "enum": ["code-change", "rulebook-change", "newly-examined", "judgment-change", "status-semantics"] },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "public_preview": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule", "level_if_public", "status_if_public"],
+        "properties": {
+          "rule": { "type": "string" },
+          "level_now": { "enum": ["MUST", "MUST NOT", "SHOULD"] },
+          "status_now": { "enum": ["PASS", "FAIL", "PARTIAL", "N/A", "MANUAL"] },
+          "level_if_public": { "enum": ["MUST", "MUST NOT", "SHOULD"] },
+          "status_if_public": { "enum": ["PASS", "FAIL", "PARTIAL", "N/A", "MANUAL"] },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "manual_checklist": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule"],
+        "properties": {
+          "rule": { "type": "string" },
+          "note": { "type": "string" },
+          "where": { "type": ["string", "null"] },
+          "kind": { "enum": ["repo-cannot-prove", "unverified"] }
+        }
+      }
+    }
+  }
+}

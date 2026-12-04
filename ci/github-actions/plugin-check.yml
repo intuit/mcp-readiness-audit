@@ -1,0 +1,32 @@
+# Plugin Check: structural checks that need no AI model, network service or secrets, so they run on
+# every pull request, including pull requests from forks.
+# Reference workflow: copy it to .github/workflows/plugin-check.yml to run it on pull requests.
+# Run the same checks locally:
+#   pip install "jsonschema==4.23.0" "pyyaml==6.0.2"
+#   python3 scripts/check_repo.py --strict
+#   uvx --from skills-ref agentskills validate plugin/skills/mcp-readiness-audit
+name: Plugin Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4          # pin to a commit SHA when enabling
+      - uses: actions/setup-python@v5      # pin to a commit SHA when enabling
+        with:
+          python-version: "3.12"
+      - name: Install validators
+        run: pip install "jsonschema==4.23.0" "pyyaml==6.0.2"
+      - name: Structural checks
+        run: python scripts/check_repo.py --strict
+      - uses: astral-sh/setup-uv@v6        # pin to a commit SHA when enabling
+      - name: Agent Skills spec validation
+        run: uvx --from skills-ref agentskills validate plugin/skills/mcp-readiness-audit
