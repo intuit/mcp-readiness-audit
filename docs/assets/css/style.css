@@ -387,7 +387,15 @@ html[data-theme="light"] .moon-icon { display: block; }
 
 .toc-link:hover { color: var(--text-strong); text-decoration: none; }
 .toc-link.active { color: var(--accent-strong); font-weight: 600; }
-.toc-link.toc-h3 { padding-left: 12px; font-size: 10px; }
+.toc-link.toc-h3 {
+  padding-left: 0;
+  font-size: 11px;
+}
+
+.toc-link.toc-h4 {
+  padding-left: 12px;
+  font-size: 10px;
+}
 
 .toc-placeholder { color: var(--subtle); font-size: 11px; }
 
