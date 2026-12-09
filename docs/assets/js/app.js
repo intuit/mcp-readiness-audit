@@ -24,12 +24,14 @@
     document.documentElement.dataset.theme = theme;
 
     const isLight = theme === "light";
+
     themeToggle.setAttribute(
       "aria-label",
       isLight ? "Switch to dark theme" : "Switch to light theme"
     );
 
     const highlightTheme = document.getElementById("highlight-theme");
+
     highlightTheme.href = isLight
       ? "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/styles/github.min.css"
       : "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/styles/github-dark.min.css";
@@ -93,6 +95,7 @@
     // Resolve README-relative links to their actual repository files.
     const cleanHref = href.replace(/^\.\//, "");
     const [path, ...fragmentParts] = cleanHref.split("#");
+
     const fragment = fragmentParts.length
       ? `#${fragmentParts.join("#")}`
       : "";
@@ -141,7 +144,7 @@
 
   async function loadReadme() {
     try {
-      // Fetch the root README directly from GitHub.
+      // Fetch the single source-of-truth README from GitHub.
       // No docs/README.md copy is required.
 
       const README_URL =
@@ -159,7 +162,7 @@
 
       content.innerHTML = marked.parse(markdown);
 
-      // Preserve all existing documentation functionality.
+      // Initialise documentation features.
       decorateHeadings();
       buildTableOfContents();
       decorateCodeBlocks();
@@ -200,27 +203,25 @@
 
       usedIds.add(id);
       heading.id = id;
-
-      headingIndex.push({
-        id,
-        text: heading.textContent.trim(),
-        level: Number(heading.tagName.substring(1))
-      });
     });
   }
 
   // --------------------------------------------------
-  // Right-side table of contents
+  // RIGHT SIDEBAR: SUBHEADINGS ONLY
   // --------------------------------------------------
 
   function buildTableOfContents() {
-    const headings = content.querySelectorAll("h2, h3");
+
+    // H3 and H4 only.
+    // H1 and H2 are reserved for the left navigation.
+
+    const headings = content.querySelectorAll("h3, h4");
 
     toc.innerHTML = "";
 
     if (!headings.length) {
       toc.innerHTML =
-        '<span class="toc-placeholder">No sections found</span>';
+        '<span class="toc-placeholder">No subsections found</span>';
 
       return;
     }
@@ -232,7 +233,7 @@
       link.textContent = heading.textContent;
 
       link.className = `toc-link ${
-        heading.tagName === "H3" ? "toc-h3" : ""
+        heading.tagName === "H4" ? "toc-h4" : "toc-h3"
       }`;
 
       link.dataset.target = heading.id;
@@ -250,7 +251,8 @@
       scrollObserver.disconnect();
     }
 
-    const headings = content.querySelectorAll("h2, h3");
+    // Observe only headings displayed in the right TOC.
+    const headings = content.querySelectorAll("h3, h4");
 
     scrollObserver = new IntersectionObserver(
       (entries) => {
@@ -280,18 +282,10 @@
     document.querySelectorAll(".toc-link").forEach((link) => {
       link.classList.toggle("active", link.dataset.target === id);
     });
-
-    const matchingNav = document.querySelector(
-      `.nav-link[href="#${CSS.escape(id)}"]`
-    );
-
-    if (matchingNav) {
-      setActiveSidebarLink(matchingNav);
-    }
   }
 
   // --------------------------------------------------
-  // Left sidebar navigation
+  // LEFT SIDEBAR: MAJOR HEADINGS
   // --------------------------------------------------
 
   function setActiveSidebarLink(activeLink) {
@@ -329,6 +323,7 @@
 
   function decorateCodeBlocks() {
     content.querySelectorAll("pre code").forEach((code) => {
+
       if (window.hljs) {
         window.hljs.highlightElement(code);
       }
@@ -374,6 +369,7 @@
     headingIndex = Array.from(
       content.querySelectorAll("h1, h2, h3, h4")
     ).map((heading) => {
+
       const sectionText = getSectionText(heading);
 
       return {
@@ -408,6 +404,7 @@
 
     const matches = headingIndex
       .map((item) => {
+
         const titleMatch = item.title.toLowerCase().includes(normalized);
         const textMatch = item.text.toLowerCase().includes(normalized);
 
@@ -431,6 +428,7 @@
     }
 
     matches.forEach((match) => {
+
       const link = document.createElement("a");
 
       link.className = "search-result";
@@ -464,6 +462,7 @@
   });
 
   document.addEventListener("click", (event) => {
+
     if (
       !searchResults.contains(event.target) &&
       !searchInput.contains(event.target)
@@ -473,6 +472,7 @@
   });
 
   document.addEventListener("keydown", (event) => {
+
     if (
       event.key === "/" &&
       !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)
