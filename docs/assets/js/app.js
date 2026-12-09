@@ -1,3 +1,4 @@
+
 (() => {
   "use strict";
 
@@ -50,9 +51,12 @@
     }
 
     setTheme(savedTheme);
+
     themeToggle.addEventListener("click", () => {
       const nextTheme =
-        document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme === "dark"
+          ? "light"
+          : "dark";
 
       setTheme(nextTheme);
     });
@@ -106,12 +110,16 @@
 
     renderer.link = function ({ href, title, text }) {
       const safeHref = resolveRepositoryLink(href);
+
       const titleAttribute = title
         ? ` title="${escapeAttribute(title)}"`
         : "";
 
       const external = /^https?:\/\//.test(safeHref);
-      const target = external ? ' target="_blank" rel="noopener noreferrer"' : "";
+
+      const target = external
+        ? ' target="_blank" rel="noopener noreferrer"'
+        : "";
 
       return `<a href="${escapeAttribute(safeHref)}"${titleAttribute}${target}>${text}</a>`;
     };
@@ -133,15 +141,25 @@
 
   async function loadReadme() {
     try {
-      const response = await fetch("./README.md", { cache: "no-cache" });
+      // Fetch the root README directly from GitHub.
+      // No docs/README.md copy is required.
+
+      const README_URL =
+        "https://raw.githubusercontent.com/intuit/mcp-readiness-audit/main/README.md";
+
+      const response = await fetch(README_URL, {
+        cache: "no-cache"
+      });
 
       if (!response.ok) {
         throw new Error(`README request failed: ${response.status}`);
       }
 
       const markdown = await response.text();
+
       content.innerHTML = marked.parse(markdown);
 
+      // Preserve all existing documentation functionality.
       decorateHeadings();
       buildTableOfContents();
       decorateCodeBlocks();
@@ -156,9 +174,11 @@
         <div class="load-error">
           <h1>Unable to load documentation</h1>
           <p>The README could not be loaded.</p>
-          <p>Make sure the deployment workflow copies the root README into
-          <code>docs/README.md</code> before publishing the Pages artifact.</p>
-          <p class="error-detail">${escapeAttribute(error.message)}</p>
+          <p>Please check that the repository is public
+          and the README is accessible.</p>
+          <p class="error-detail">
+            ${escapeAttribute(error.message)}
+          </p>
         </div>
       `;
     }
@@ -170,6 +190,7 @@
 
     headings.forEach((heading) => {
       const baseId = slugify(heading.textContent) || "section";
+
       let id = baseId;
       let counter = 2;
 
@@ -194,18 +215,26 @@
 
   function buildTableOfContents() {
     const headings = content.querySelectorAll("h2, h3");
+
     toc.innerHTML = "";
 
     if (!headings.length) {
-      toc.innerHTML = '<span class="toc-placeholder">No sections found</span>';
+      toc.innerHTML =
+        '<span class="toc-placeholder">No sections found</span>';
+
       return;
     }
 
     headings.forEach((heading) => {
       const link = document.createElement("a");
+
       link.href = `#${heading.id}`;
       link.textContent = heading.textContent;
-      link.className = `toc-link ${heading.tagName === "H3" ? "toc-h3" : ""}`;
+
+      link.className = `toc-link ${
+        heading.tagName === "H3" ? "toc-h3" : ""
+      }`;
+
       link.dataset.target = heading.id;
 
       link.addEventListener("click", () => {
@@ -217,7 +246,9 @@
   }
 
   function observeActiveHeading() {
-    if (scrollObserver) scrollObserver.disconnect();
+    if (scrollObserver) {
+      scrollObserver.disconnect();
+    }
 
     const headings = content.querySelectorAll("h2, h3");
 
@@ -225,7 +256,10 @@
       (entries) => {
         const visible = entries
           .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          .sort(
+            (a, b) =>
+              a.boundingClientRect.top - b.boundingClientRect.top
+          );
 
         if (visible.length) {
           setActiveTocLink(visible[0].target.id);
@@ -237,7 +271,9 @@
       }
     );
 
-    headings.forEach((heading) => scrollObserver.observe(heading));
+    headings.forEach((heading) => {
+      scrollObserver.observe(heading);
+    });
   }
 
   function setActiveTocLink(id) {
@@ -266,13 +302,16 @@
 
   function updateSidebarFromHash() {
     const hash = window.location.hash;
+
     if (!hash) return;
 
     const link = document.querySelector(
       `.nav-link[href="${CSS.escape(hash)}"]`
     );
 
-    if (link) setActiveSidebarLink(link);
+    if (link) {
+      setActiveSidebarLink(link);
+    }
   }
 
   document.querySelectorAll(".nav-link").forEach((link) => {
@@ -295,9 +334,11 @@
       }
 
       const pre = code.parentElement;
+
       if (pre.querySelector(".copy-code")) return;
 
       const button = document.createElement("button");
+
       button.className = "copy-code";
       button.type = "button";
       button.textContent = "Copy";
@@ -305,12 +346,16 @@
       button.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(code.innerText);
+
           button.textContent = "Copied!";
+
           setTimeout(() => {
             button.textContent = "Copy";
           }, 1400);
+
         } catch (error) {
           button.textContent = "Copy failed";
+
           setTimeout(() => {
             button.textContent = "Copy";
           }, 1400);
@@ -326,21 +371,22 @@
   // --------------------------------------------------
 
   function buildSearchIndex() {
-    headingIndex = Array.from(content.querySelectorAll("h1, h2, h3, h4")).map(
-      (heading) => {
-        const sectionText = getSectionText(heading);
+    headingIndex = Array.from(
+      content.querySelectorAll("h1, h2, h3, h4")
+    ).map((heading) => {
+      const sectionText = getSectionText(heading);
 
-        return {
-          id: heading.id,
-          title: heading.textContent.trim(),
-          text: sectionText
-        };
-      }
-    );
+      return {
+        id: heading.id,
+        title: heading.textContent.trim(),
+        text: sectionText
+      };
+    });
   }
 
   function getSectionText(heading) {
     let text = "";
+
     let node = heading.nextElementSibling;
 
     while (node && !/^H[1-4]$/.test(node.tagName)) {
@@ -380,21 +426,26 @@
     if (!matches.length) {
       searchResults.innerHTML =
         '<div class="search-empty">No matching sections found.</div>';
+
       return;
     }
 
     matches.forEach((match) => {
       const link = document.createElement("a");
+
       link.className = "search-result";
       link.href = `#${match.id}`;
 
       const title = document.createElement("span");
+
       title.className = "search-result-title";
       title.textContent = match.title;
 
       const snippet = document.createElement("span");
+
       snippet.className = "search-result-snippet";
-      snippet.textContent = match.text.slice(0, 130) || "Jump to this section";
+      snippet.textContent =
+        match.text.slice(0, 130) || "Jump to this section";
 
       link.append(title, snippet);
 
@@ -458,4 +509,5 @@
   initialiseTheme();
   configureMarkdown();
   loadReadme();
+
 })();
