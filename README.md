@@ -5,6 +5,8 @@ A provider-neutral skill (and Claude Code plugin) that audits an MCP server or M
 other tools that read Agent Skills or `AGENTS.md` (see [docs/SUPPORTED_TOOLS.md](docs/SUPPORTED_TOOLS.md)), and
 produces a scorecard with per-dimension scores, MUST/SHOULD violations, and `file:line` evidence.
 
+**Docs and the full rulebook, one page per rule:** <https://intuit.github.io/mcp-readiness-audit/>
+
 > **Status: preview.** Rules, levels and the `report.json` contract are fixed within a rulebook revision.
 > Rules that need judgment can move by a few points between runs, and the headless CI commands below have
 > not yet been run end to end with every tool. See [Reliability and known limits](#reliability-and-known-limits).
