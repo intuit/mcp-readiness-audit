@@ -10,6 +10,11 @@ when a score moves. Rule-level detail is in the revision notes in
 
 ## [Unreleased]
 
+## [1.8.4] - 2026-12-13
+
+First public release. Ships rulebook revision **2026-12-03.1** and `report.json` `schema_version` **1.4**.
+No score change from rulebook revision 2026-12-02.1: revision 2026-12-03.1 changes wording only.
+
 ### Added
 - Initial public release.
   - Rulebook revision **2026-12-03.1**: 14 dimensions, MUST / SHOULD rules with `file:line` evidence, and
