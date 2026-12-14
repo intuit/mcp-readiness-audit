@@ -143,7 +143,26 @@
   // Load and render README
   // --------------------------------------------------
 
+  // Initialise documentation features on the rendered README.
+  function initialiseContent() {
+    decorateHeadings();
+    orderSectionsByGroup();
+    enhanceContent();
+    decorateCodeBlocks();
+    buildSearchIndex();
+    observeSections();
+    updateSidebarFromHash();
+  }
+
   async function loadReadme() {
+    // The published site is built by scripts/build_site.py with the README
+    // already in the page, so crawlers can read it. Fetch only when serving
+    // docs/ as is (local preview).
+    if (content.dataset.prerendered === "true") {
+      initialiseContent();
+      return;
+    }
+
     try {
       // Fetch the single source-of-truth README from GitHub.
       // No docs/README.md copy is required.
@@ -162,15 +181,7 @@
       const markdown = await response.text();
 
       content.innerHTML = marked.parse(markdown);
-
-      // Initialise documentation features.
-      decorateHeadings();
-      orderSectionsByGroup();
-      enhanceContent();
-      decorateCodeBlocks();
-      buildSearchIndex();
-      observeSections();
-      updateSidebarFromHash();
+      initialiseContent();
 
     } catch (error) {
       console.error("Unable to load README:", error);
