@@ -109,7 +109,26 @@ Install paths and differences between tools are in [docs/SUPPORTED_TOOLS.md](doc
 
 ## Usage
 
-In Claude Code, from the repo you want to audit (or pass its path):
+You can run the audit in any supported tool by asking in plain language, and Claude Code also has a slash
+command. Both run the same audit.
+
+**In any tool** (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot or another Agent Skills host), open
+the tool in the repo you want to audit and ask, for example:
+
+```
+Audit this repo against the MCP Definition of Done.
+Audit this repo against the MCP Definition of Done, security dimension only.
+Audit this repo against the MCP Definition of Done and write the report to dod-report/.
+```
+
+Flags can be written into the request: "run the MCP DoD audit on this repo with `--dimension security`". To
+audit a different checkout, name its path in the request.
+
+**Where the report goes.** The report appears in the chat or terminal. To also get files, ask for them (for
+example "write the report to `dod-report/`") or use `--out dod-report`, which writes `report.md` and
+`report.json` into that folder. An interactive run also offers to save the report when it finishes.
+
+**In Claude Code**, you can use the slash command instead, from the repo you want to audit (or pass its path):
 
 ```
 /mcp-readiness-audit                         # full audit of the current repo
@@ -121,9 +140,9 @@ In Claude Code, from the repo you want to audit (or pass its path):
 /mcp-readiness-audit --out dod-report        # write report.md + report.json into ./dod-report/
 ```
 
-In other tools, ask in plain language and include any flags in the request, for example "run the MCP DoD
-audit on this repo with `--dimension security`". Plain language works in Claude Code too: "audit this MCP
-repo against the DoD" or "how far is this MCP from the Definition of Done?".
+Other phrasings work too: "how far is this MCP server from the Definition of Done?". If a tool does not
+pick up the skill, tell it to follow `.agents/skills/mcp-readiness-audit/SKILL.md`; see
+[docs/SUPPORTED_TOOLS.md](docs/SUPPORTED_TOOLS.md#invoking) for per-tool details.
 
 `--dimension` takes a rule file basename: `server`, `tools`, `security`, `governance`, `versioning`,
 `feature-flags`, `testing`, `eval`, `client`, `cicd`, `observability`, `hosting`, `runbook`, `naming`.
@@ -345,6 +364,14 @@ An overall compliance score from 0 to 100, weighted by risk, and a count of MUST
 ### Which AI coding tools does it run in?
 
 Claude Code, OpenAI Codex, Cursor, Gemini CLI and GitHub Copilot, plus any other tool that reads Agent Skills or `AGENTS.md`. Install paths for each are in [docs/SUPPORTED_TOOLS.md](docs/SUPPORTED_TOOLS.md).
+
+### Do I need to use slash commands?
+
+No. In every supported tool you can ask in plain language, for example "Audit this repo against the MCP Definition of Done." The `/mcp-readiness-audit` slash command is an extra convenience in Claude Code. Flags such as `--dimension security` or `--out dod-report` can be written into the request.
+
+### Where does the report go?
+
+It appears in the chat or terminal. To also get files, ask for them or use `--out <dir>`, which writes `report.md` and `report.json` into that folder. An interactive run also offers to save the report when it finishes.
 
 ### How do I install it?
 
