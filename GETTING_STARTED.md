@@ -49,7 +49,7 @@ To audit a different checkout, name its path in your request, or pass it to the 
 `/mcp-readiness-audit path/to/repo`.
 
 The report appears in the chat or terminal. To also get files, ask for them ("write the report to
-`dod-report/`") or use `--out dod-report`. See [Run it in CI](#5-run-it-in-ci) if you want a pipeline gate.
+`dod-report/`") or use `--out dod-report`. `report.md` is plain Markdown. It renders formatted on GitHub and GitLab and in the Markdown preview of editors such as VS Code (and forks like Cursor and Windsurf), JetBrains IDEs, Zed, Obsidian and Typora, but it shows as plain text if you open it directly in a browser. See [Run it in CI](#5-run-it-in-ci) if you want a pipeline gate.
 
 A full audit evaluates the repo in eight parallel groups of rules, so expect it to take several minutes.
 For a faster first look, audit one dimension:

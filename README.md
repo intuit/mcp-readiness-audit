@@ -128,7 +128,7 @@ audit a different checkout, name its path in the request.
 
 **Where the report goes.** The report appears in the chat or terminal. To also get files, ask for them (for
 example "write the report to `dod-report/`") or use `--out dod-report`, which writes `report.md` and
-`report.json` into that folder. An interactive run also offers to save the report when it finishes.
+`report.json` into that folder. An interactive run also offers to save the report when it finishes. `report.md` is plain Markdown. It renders formatted on GitHub and GitLab and in the Markdown preview of editors such as VS Code (and forks like Cursor and Windsurf), JetBrains IDEs, Zed, Obsidian and Typora, but it shows as plain text if you open it directly in a browser.
 
 **In Claude Code**, you can use the slash command instead, from the repo you want to audit (or pass its path):
 
@@ -373,7 +373,7 @@ No. In every supported tool you can ask in plain language, for example "Run an M
 
 ### Where does the report go?
 
-It appears in the chat or terminal. To also get files, ask for them or use `--out <dir>`, which writes `report.md` and `report.json` into that folder. An interactive run also offers to save the report when it finishes.
+It appears in the chat or terminal. To also get files, ask for them or use `--out <dir>`, which writes `report.md` and `report.json` into that folder. An interactive run also offers to save the report when it finishes. `report.md` is plain Markdown. It renders formatted on GitHub and GitLab and in the Markdown preview of editors such as VS Code (and forks like Cursor and Windsurf), JetBrains IDEs, Zed, Obsidian and Typora, but it shows as plain text if you open it directly in a browser.
 
 ### How do I install it?
 
