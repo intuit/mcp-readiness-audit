@@ -23,8 +23,8 @@ produces a scorecard with per-dimension scores, MUST/SHOULD violations, and `fil
 The MCP Definition of Done is **this project's standard**: 14 dimensions of MUST and SHOULD rules for an MCP
 server or client to count as ready for production use. Each rule cites its source in a **Refs** line: the
 MCP specification (2026-07-28) and public security, supply-chain and governance standards (see
-[Standards basis](#standards-basis)). It is not published by the Model Context Protocol project and is not
-part of the MCP specification.
+[Standards basis](#standards-basis)). It is built on those sources but is a separate standard: it is not
+published by the Model Context Protocol project and is not itself part of the MCP specification.
 
 ## Ways to use it
 
@@ -336,7 +336,7 @@ this, such as probing live servers or generating attacks, are out of scope.
 
 ### What is the MCP Definition of Done?
 
-It is this project's standard for an MCP server or client to count as ready for production use: 14 dimensions of MUST and SHOULD rules, each citing the MCP specification or a public security, supply-chain or governance standard. It is not published by the Model Context Protocol project and is not part of the MCP specification.
+It is this project's standard for an MCP server or client to count as ready for production use: 14 dimensions of MUST and SHOULD rules, each citing its source in the MCP specification or a public security, supply-chain or governance standard. It is built on those sources but is a separate standard: it is not published by the Model Context Protocol project and is not itself part of the MCP specification.
 
 ### What does an audit produce?
 
