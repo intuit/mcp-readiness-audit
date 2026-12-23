@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this project, please cite it as below."
+title: "MCP Readiness Audit"
+abstract: >-
+  An open-source audit for Model Context Protocol (MCP) servers and clients against the MCP Definition of
+  Done: MUST and SHOULD rules in 14 dimensions, reported with file:line evidence. Runs as an Agent Skill in
+  Claude Code, Codex, Cursor, Gemini CLI and GitHub Copilot.
+type: software
+authors:
+  - name: "MCP Readiness Audit maintainers"
+repository-code: "https://github.com/intuit/mcp-readiness-audit"
+url: "https://intuit.github.io/mcp-readiness-audit/"
+license: Apache-2.0
+version: "1.8.4"
+date-released: "2026-12-14"
+keywords:
+  - MCP
+  - Model Context Protocol
+  - MCP security
+  - audit
+  - agent skills
