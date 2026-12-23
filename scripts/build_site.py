@@ -128,7 +128,7 @@ class Site:
             f'<meta property="og:image" content="{IMAGE}">',
             '<meta property="og:image:width" content="1200">',
             '<meta property="og:image:height" content="630">',
-            f'<meta property="og:image:alt" content="{NAME}: security and production-readiness checklist for MCP servers and clients">',
+            f'<meta property="og:image:alt" content="{NAME}: score the production readiness of your MCP server and gate it in CI. Example scorecard with an overall percentage and per-dimension scores">',
             '<meta name="twitter:card" content="summary_large_image">',
             f'<meta name="twitter:image" content="{IMAGE}">',
             f'<link rel="alternate" type="text/markdown" href="{url}index.md">',
