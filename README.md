@@ -11,6 +11,13 @@ produces a scorecard with per-dimension scores, MUST/SHOULD violations, and `fil
 > Rules that need judgment can move by a few points between runs, and the headless CI commands below have
 > not yet been run end to end with every tool. See [Reliability and known limits](#reliability-and-known-limits).
 
+**For AI agents:** the whole rulebook is one fetch at
+<https://intuit.github.io/mcp-readiness-audit/llms-full.txt>, the page index is
+[`llms.txt`](https://intuit.github.io/mcp-readiness-audit/llms.txt), and every docs page has a Markdown copy at
+`<page>/index.md`. To run an audit in Claude Code, use `/mcp-readiness-audit`; other tools are covered in
+[docs/SUPPORTED_TOOLS.md](docs/SUPPORTED_TOOLS.md). Instructions for agents working in this repo are in
+[AGENTS.md](AGENTS.md).
+
 ## What "MCP Definition of Done" means
 
 The MCP Definition of Done is **this project's standard**: 14 dimensions of MUST and SHOULD rules for an MCP
@@ -324,6 +331,48 @@ this, such as probing live servers or generating attacks, are out of scope.
 - **Don't publish reports, scores or rankings of servers you don't maintain.** Each report says it may
   contain security-relevant findings. A score is a readiness assessment, not a certification (see
   [What an audit is not](#what-an-audit-is-not)).
+
+## Frequently asked questions
+
+### What is the MCP Definition of Done?
+
+It is this project's standard for an MCP server or client to count as ready for production use: 14 dimensions of MUST and SHOULD rules, each citing the MCP specification or a public security, supply-chain or governance standard. It is not published by the Model Context Protocol project and is not part of the MCP specification.
+
+### What does an audit produce?
+
+An overall compliance score from 0 to 100, weighted by risk, and a count of MUST violations. It also gives a scorecard with a MUST % and a SHOULD % for each dimension, every violation with `file:line` evidence and a fix, a manual verification checklist, and optionally a machine-readable `report.json`.
+
+### Which AI coding tools does it run in?
+
+Claude Code, OpenAI Codex, Cursor, Gemini CLI and GitHub Copilot, plus any other tool that reads Agent Skills or `AGENTS.md`. Install paths for each are in [docs/SUPPORTED_TOOLS.md](docs/SUPPORTED_TOOLS.md).
+
+### How do I install it?
+
+In Claude Code, run `/plugin marketplace add intuit/mcp-readiness-audit` and then `/plugin install mcp-readiness-audit@mcp-readiness-audit`. For other tools, run `scripts/install.sh --tool <codex|cursor|gemini|copilot|agents|claude|all>` from a clone of this repo.
+
+### Can I run it in CI and fail a build on the result?
+
+Yes. With `--json` or `--out` the audit never prompts and always writes a parseable `report.json`, so a pipeline can gate on `overall` and `must_violations`. Set thresholds with some tolerance, because `must_violations` is the least stable number between runs. See [Using it in CI](#using-it-in-ci).
+
+### How is the score calculated?
+
+Each rule scores PASS 1, PARTIAL 0.5, FAIL 0 or MANUAL 0, and N/A rules are excluded. Scores are weighted by rule level (MUST counts twice a SHOULD) and by dimension priority, so a MUST failure in security counts far more than a gap in a lower-priority area. See [Scoring](#scoring).
+
+### Does it work for internal servers that are not publicly listed?
+
+Yes. Internal servers are first-class, and no rule requires an internal server to be publicly listed or reachable. Use `--exposure external` to score a server as if it were public, or `--preview-public` to add a not-scored preview of what changes when an internal server goes public.
+
+### Does it run my code or send requests to my server?
+
+No. The audit is static and read-only: it reads files and never runs, builds or imports the audited code or sends requests to the audited server. The files it reads are sent to the model provider behind the tool you run it in, so use a tool and account your organization approves for that code.
+
+### Will I get the same score every time?
+
+Nearly, but not exactly. 22 rules have exact decision procedures and give the same result on every run. Rules that need judgment can move by a few points between runs, so treat a difference of a few points on an unchanged commit as noise. See [Reliability and known limits](#reliability-and-known-limits).
+
+### Is a high score a security certification?
+
+No. An audit is a readiness assessment against this project's rulebook. It is not a security review, a penetration test, a legal opinion or a certification, and items on the manual verification checklist still need a person to confirm them.
 
 ## Repository layout
 
