@@ -6,7 +6,8 @@ Usage: python3 scripts/build_site.py [--out _site]
 Copies docs/ into the output directory, then:
   - renders README.md into index.html (the page script no longer has to fetch it to show anything),
   - writes one page per rulebook dimension and one page per rule under rules/,
-  - writes sitemap.xml and llms.txt, and title, description, canonical, Open Graph and JSON-LD tags.
+  - writes sitemap.xml, llms.txt and llms-full.txt (the whole rulebook in one file), a Markdown twin (index.md) next to
+    every page, and title, description, canonical, Open Graph, Twitter card, image and JSON-LD tags.
 
 docs/ stays the source: the published site is the output directory, deployed by .github/workflows/pages.yml.
 Needs the `markdown` package (pip install markdown).
@@ -23,6 +24,7 @@ RULES = ROOT / "plugin/skills/mcp-readiness-audit/rules"
 SITE = "https://intuit.github.io/mcp-readiness-audit/"
 REPO = "https://github.com/intuit/mcp-readiness-audit"
 NAME = "MCP Readiness Audit"
+IMAGE = SITE + "assets/img/social-preview.png"
 HOME_TITLE = "MCP Readiness Audit: security and production-readiness checklist for MCP servers"
 RULE_HEADING = re.compile(r"^### ([A-Z]+-\d{2}) · ([A-Z* ]+?) · (.+)$")
 FENCE = re.compile(r"^\s*(```|~~~)")
@@ -72,6 +74,7 @@ class Site:
         self.pages = []  # (url path, title, description)
         self.dims = []   # dimension records, in rulebook priority order
         self.by_file = {}
+        self.revision = ""
 
     # ---------- links ----------
 
@@ -102,8 +105,17 @@ class Site:
 
     # ---------- page chrome ----------
 
-    def head(self, page, title, description, schema):
+    @staticmethod
+    def breadcrumb_schema(crumbs):
+        """crumbs: (name, page path or None for the current page, which is filled in by the caller)."""
+        items = [{"@type": "ListItem", "position": i + 1, "name": name, "item": SITE + (path or "")}
+                 for i, (name, path) in enumerate(crumbs)]
+        return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items}
+
+    def head(self, page, title, description, schema, crumbs=None):
         url = SITE + page
+        if crumbs:
+            schema = [schema, self.breadcrumb_schema(crumbs)]
         tags = [
             f"<title>{html.escape(title)}</title>",
             f'<meta name="description" content="{html.escape(description)}">',
@@ -113,7 +125,13 @@ class Site:
             f'<meta property="og:title" content="{html.escape(title)}">',
             f'<meta property="og:description" content="{html.escape(description)}">',
             f'<meta property="og:url" content="{url}">',
-            '<meta name="twitter:card" content="summary">',
+            f'<meta property="og:image" content="{IMAGE}">',
+            '<meta property="og:image:width" content="1200">',
+            '<meta property="og:image:height" content="630">',
+            f'<meta property="og:image:alt" content="{NAME}: score the production readiness of your MCP server and gate it in CI. Example scorecard with an overall percentage and per-dimension scores">',
+            '<meta name="twitter:card" content="summary_large_image">',
+            f'<meta name="twitter:image" content="{IMAGE}">',
+            f'<link rel="alternate" type="text/markdown" href="{url}index.md">',
             f'<script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>',
         ]
         self.pages.append((page, title, description))
@@ -191,6 +209,8 @@ rule as PASS, PARTIAL, FAIL, MANUAL or N/A with <code>file:line</code> evidence.
 
     def load_rulebook(self):
         index = (RULES / "00-index.md").read_text()
+        m = re.search(r"\*\*Rulebook revision:\*\* (\S+)", index)
+        self.revision = m.group(1) if m else ""
         order = []
         for line in index.splitlines():
             m = re.match(r"^\| (P\d) \| ([a-z0-9.,\- ]+\.md) \| ([A-Z]+) \| (.+?) \|$", line)
@@ -260,6 +280,7 @@ rule as PASS, PARTIAL, FAIL, MANUAL or N/A with <code>file:line</code> evidence.
         doc = self.replace_marked(doc, "content", content)
         doc = doc.replace('id="document-content"', 'id="document-content" data-prerendered="true"', 1)
         page_file.write_text(doc)
+        self.write_md(out, "", (ROOT / "README.md").read_text(), "")
 
     @staticmethod
     def order_like_nav(content, doc):
@@ -294,8 +315,10 @@ rule as PASS, PARTIAL, FAIL, MANUAL or N/A with <code>file:line</code> evidence.
                            "security, OAuth, tool design, CI/CD, hosting, observability and governance.")
         head = self.head(page, f"MCP server and client checklist: {n_rules} rules in 14 dimensions | {NAME}", description,
                          {"@context": "https://schema.org", "@type": "CollectionPage", "name": "MCP Definition of Done rulebook",
-                          "url": SITE + page, "description": description})
+                          "url": SITE + page, "description": description},
+                         [(NAME, ""), ("Rulebook", page)])
         self.write(out, page, self.rule_page_shell(page, head, [("Overview", "."), ("Rulebook", None)], body))
+        self.write_md(out, page, (RULES / "00-index.md").read_text(), "plugin/skills/mcp-readiness-audit/rules")
         for d in self.dims:
             self.build_dimension(out, d)
 
@@ -313,8 +336,10 @@ rule as PASS, PARTIAL, FAIL, MANUAL or N/A with <code>file:line</code> evidence.
                            "; ".join(r["title"] for r in d["rules"]))
         head = self.head(page, f"{d['topic']} checklist ({len(d['rules'])} rules) | {NAME}", description,
                          {"@context": "https://schema.org", "@type": "CollectionPage", "name": d["title"],
-                          "url": SITE + page, "description": description})
+                          "url": SITE + page, "description": description},
+                         [(NAME, ""), ("Rulebook", "rules/"), (d["name"], page)])
         self.write(out, page, self.rule_page_shell(page, head, [("Overview", "."), ("Rulebook", "rules"), (d["name"], None)], body))
+        self.write_md(out, page, d["text"], "plugin/skills/mcp-readiness-audit/rules")
         for i, r in enumerate(d["rules"]):
             self.build_rule(out, d, r, d["rules"][i - 1] if i else None, d["rules"][i + 1] if i + 1 < len(d["rules"]) else None)
 
@@ -327,15 +352,34 @@ rule as PASS, PARTIAL, FAIL, MANUAL or N/A with <code>file:line</code> evidence.
             nxt and f'<a href="{rel(nxt)}">{nxt["id"]} {html.escape(nxt["title"])} →</a>']))
         content = self.rewrite_links(render(r["md"]), "plugin/skills/mcp-readiness-audit/rules", page)
         body = (f"<h1>{r['id']}: {html.escape(r['title'])}</h1>\n<p class=\"lead\"><strong>{r['level']}</strong> · "
-                f"<a href=\"../\">{html.escape(d['name'])}</a> (priority {d['priority']}) · MCP Definition of Done</p>\n"
+                f"<a href=\"../\">{html.escape(d['name'])}</a> (priority {d['priority']}) · MCP Definition of Done, rulebook revision {self.revision}</p>\n"
                 f"{content}\n{self.cta(d['flag'], page)}\n<p>{pager}</p>")
         title = f"{r['title']} ({r['id']}) | {d['topic']} checklist"
         head = self.head(page, title, r["summary"],
                          {"@context": "https://schema.org", "@type": "TechArticle", "headline": f"{r['id']}: {r['title']}",
                           "description": r["summary"], "url": SITE + page,
-                          "isPartOf": {"@type": "CollectionPage", "name": d["title"], "url": SITE + d["page"] + "/"}})
+                          "isPartOf": {"@type": "CollectionPage", "name": d["title"], "url": SITE + d["page"] + "/"}},
+                         [(NAME, ""), ("Rulebook", "rules/"), (d["name"], d["page"] + "/"), (r["id"], page)])
         crumbs = [("Overview", "."), ("Rulebook", "rules"), (d["name"], d["page"]), (r["id"], None)]
         self.write(out, page, self.rule_page_shell(page, head, crumbs, body))
+        self.write_md(out, page, f"# {r['id']}: {r['title']}\n\n**{r['level']}** · {d['name']} · rulebook revision {self.revision}\n\n{r['md']}\n",
+                      "plugin/skills/mcp-readiness-audit/rules")
+
+    @staticmethod
+    def write_md(out, page, text, source_dir):
+        """Markdown twin of a page (<page>index.md), with repo-relative links made absolute so they work off GitHub."""
+
+        def fix(match):
+            href = match.group(2)
+            if re.match(r"^(#|[a-z]+:)", href):
+                return match.group(0)
+            path, _, anchor = href.partition("#")
+            path = posixpath.normpath(posixpath.join(source_dir, path)) if path else source_dir
+            return f"{match.group(1)}({REPO}/blob/main/{path}{('#' + anchor) if anchor else ''})"
+
+        target = out / page / "index.md"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(re.sub(r"(\[[^\]]*\])\(([^)\s]+)\)", fix, text))
 
     @staticmethod
     def write(out, page, text):
@@ -358,7 +402,17 @@ rule as PASS, PARTIAL, FAIL, MANUAL or N/A with <code>file:line</code> evidence.
             lines += [f"- [{r['id']}: {r['title']}]({SITE}{d['page']}/{r['id'].lower()}/): {r['level']}. {r['summary']}"
                       for r in d["rules"]]
             lines.append("")
+        lines.insert(lines.index(f"- [Rulebook index]({SITE}rules/)") + 1,
+                     f"- [Full rulebook in one file]({SITE}llms-full.txt)")
         (out / "llms.txt").write_text("\n".join(lines))
+        full = [f"# {NAME}: full rulebook", "",
+                f"> Every rule of the MCP Definition of Done in one file. Rulebook revision {self.revision}. "
+                f"Source: {REPO}. Per-rule pages: {SITE}rules/", ""]
+        for d in self.dims:
+            full += [f"## {d['title']}", ""]
+            for r in d["rules"]:
+                full += [f"### {r['id']} · {r['level']} · {r['title']}", f"{SITE}{d['page']}/{r['id'].lower()}/", "", r["md"], ""]
+        (out / "llms-full.txt").write_text("\n".join(full))
 
 
 def main():
