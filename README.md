@@ -116,10 +116,12 @@ command. Both run the same audit.
 the tool in the repo you want to audit and ask, for example:
 
 ```
-Audit this repo against the MCP Definition of Done.
-Audit this repo against the MCP Definition of Done, security dimension only.
-Audit this repo against the MCP Definition of Done and write the report to dod-report/.
+Run an MCP readiness audit on this repo.
+Run an MCP readiness audit on this repo, security dimension only.
+Run an MCP readiness audit on this repo and write the report to dod-report/.
 ```
+
+To name the skill explicitly, say "Use the mcp-readiness-audit skill on this repo."
 
 Flags can be written into the request: "run the MCP DoD audit on this repo with `--dimension security`". To
 audit a different checkout, name its path in the request.
@@ -367,7 +369,7 @@ Claude Code, OpenAI Codex, Cursor, Gemini CLI and GitHub Copilot, plus any other
 
 ### Do I need to use slash commands?
 
-No. In every supported tool you can ask in plain language, for example "Audit this repo against the MCP Definition of Done." The `/mcp-readiness-audit` slash command is an extra convenience in Claude Code. Flags such as `--dimension security` or `--out dod-report` can be written into the request.
+No. In every supported tool you can ask in plain language, for example "Run an MCP readiness audit on this repo." The `/mcp-readiness-audit` slash command is an extra convenience in Claude Code. Flags such as `--dimension security` or `--out dod-report` can be written into the request.
 
 ### Where does the report go?
 

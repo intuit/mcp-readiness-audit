@@ -39,8 +39,10 @@ Open your AI coding tool in the repo you want to audit and ask in plain language
 supported tool:
 
 ```
-Audit this repo against the MCP Definition of Done.
+Run an MCP readiness audit on this repo.
 ```
+
+To name the skill explicitly, say "Use the mcp-readiness-audit skill on this repo."
 
 In Claude Code you can also run the slash command `/mcp-readiness-audit`.
 To audit a different checkout, name its path in your request, or pass it to the slash command:
@@ -53,7 +55,7 @@ A full audit evaluates the repo in eight parallel groups of rules, so expect it 
 For a faster first look, audit one dimension:
 
 ```
-Audit this repo against the MCP Definition of Done, security dimension only.
+Run an MCP readiness audit on this repo, security dimension only.
 ```
 
 In Claude Code, the slash-command form is `/mcp-readiness-audit --dimension security`.
