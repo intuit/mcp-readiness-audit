@@ -11,13 +11,20 @@ produces a scorecard with per-dimension scores, MUST/SHOULD violations, and `fil
 > Rules that need judgment can move by a few points between runs, and the headless CI commands below have
 > not yet been run end to end with every tool. See [Reliability and known limits](#reliability-and-known-limits).
 
+**For AI agents:** the whole rulebook is one fetch at
+<https://intuit.github.io/mcp-readiness-audit/llms-full.txt>, the page index is
+[`llms.txt`](https://intuit.github.io/mcp-readiness-audit/llms.txt), and every docs page has a Markdown copy at
+`<page>/index.md`. To run an audit in Claude Code, use `/mcp-readiness-audit`; other tools are covered in
+[docs/SUPPORTED_TOOLS.md](docs/SUPPORTED_TOOLS.md). Instructions for agents working in this repo are in
+[AGENTS.md](AGENTS.md).
+
 ## What "MCP Definition of Done" means
 
 The MCP Definition of Done is **this project's standard**: 14 dimensions of MUST and SHOULD rules for an MCP
 server or client to count as ready for production use. Each rule cites its source in a **Refs** line: the
 MCP specification (2026-07-28) and public security, supply-chain and governance standards (see
-[Standards basis](#standards-basis)). It is not published by the Model Context Protocol project and is not
-part of the MCP specification.
+[Standards basis](#standards-basis)). It is built on those sources but is a separate standard: it is not
+published by the Model Context Protocol project and is not itself part of the MCP specification.
 
 ## Ways to use it
 
@@ -102,7 +109,28 @@ Install paths and differences between tools are in [docs/SUPPORTED_TOOLS.md](doc
 
 ## Usage
 
-In Claude Code, from the repo you want to audit (or pass its path):
+You can run the audit in any supported tool by asking in plain language, and Claude Code also has a slash
+command. Both run the same audit.
+
+**In any tool** (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot or another Agent Skills host), open
+the tool in the repo you want to audit and ask, for example:
+
+```
+Run an MCP readiness audit on this repo.
+Run an MCP readiness audit on this repo, security dimension only.
+Run an MCP readiness audit on this repo and write the report to dod-report/.
+```
+
+To name the skill explicitly, say "Use the mcp-readiness-audit skill on this repo."
+
+Flags can be written into the request: "run the MCP DoD audit on this repo with `--dimension security`". To
+audit a different checkout, name its path in the request.
+
+**Where the report goes.** The report appears in the chat or terminal. To also get files, ask for them (for
+example "write the report to `dod-report/`") or use `--out dod-report`, which writes `report.md` and
+`report.json` into that folder. An interactive run also offers to save the report when it finishes. `report.md` is plain Markdown. It renders formatted on GitHub and GitLab and in the Markdown preview of editors such as VS Code (and forks like Cursor and Windsurf), JetBrains IDEs, Zed, Obsidian and Typora, but it shows as plain text if you open it directly in a browser.
+
+**In Claude Code**, you can use the slash command instead, from the repo you want to audit (or pass its path):
 
 ```
 /mcp-readiness-audit                         # full audit of the current repo
@@ -114,9 +142,9 @@ In Claude Code, from the repo you want to audit (or pass its path):
 /mcp-readiness-audit --out dod-report        # write report.md + report.json into ./dod-report/
 ```
 
-In other tools, ask in plain language and include any flags in the request, for example "run the MCP DoD
-audit on this repo with `--dimension security`". Plain language works in Claude Code too: "audit this MCP
-repo against the DoD" or "how far is this MCP from the Definition of Done?".
+Other phrasings work too: "how far is this MCP server from the Definition of Done?". If a tool does not
+pick up the skill, tell it to follow `.agents/skills/mcp-readiness-audit/SKILL.md`; see
+[docs/SUPPORTED_TOOLS.md](docs/SUPPORTED_TOOLS.md#invoking) for per-tool details.
 
 `--dimension` takes a rule file basename: `server`, `tools`, `security`, `governance`, `versioning`,
 `feature-flags`, `testing`, `eval`, `client`, `cicd`, `observability`, `hosting`, `runbook`, `naming`.
@@ -324,6 +352,56 @@ this, such as probing live servers or generating attacks, are out of scope.
 - **Don't publish reports, scores or rankings of servers you don't maintain.** Each report says it may
   contain security-relevant findings. A score is a readiness assessment, not a certification (see
   [What an audit is not](#what-an-audit-is-not)).
+
+## Frequently asked questions
+
+### What is the MCP Definition of Done?
+
+It is this project's standard for an MCP server or client to count as ready for production use: 14 dimensions of MUST and SHOULD rules, each citing its source in the MCP specification or a public security, supply-chain or governance standard. It is built on those sources but is a separate standard: it is not published by the Model Context Protocol project and is not itself part of the MCP specification.
+
+### What does an audit produce?
+
+An overall compliance score from 0 to 100, weighted by risk, and a count of MUST violations. It also gives a scorecard with a MUST % and a SHOULD % for each dimension, every violation with `file:line` evidence and a fix, a manual verification checklist, and optionally a machine-readable `report.json`.
+
+### Which AI coding tools does it run in?
+
+Claude Code, OpenAI Codex, Cursor, Gemini CLI and GitHub Copilot, plus any other tool that reads Agent Skills or `AGENTS.md`. Install paths for each are in [docs/SUPPORTED_TOOLS.md](docs/SUPPORTED_TOOLS.md).
+
+### Do I need to use slash commands?
+
+No. In every supported tool you can ask in plain language, for example "Run an MCP readiness audit on this repo." The `/mcp-readiness-audit` slash command is an extra convenience in Claude Code. Flags such as `--dimension security` or `--out dod-report` can be written into the request.
+
+### Where does the report go?
+
+It appears in the chat or terminal. To also get files, ask for them or use `--out <dir>`, which writes `report.md` and `report.json` into that folder. An interactive run also offers to save the report when it finishes. `report.md` is plain Markdown. It renders formatted on GitHub and GitLab and in the Markdown preview of editors such as VS Code (and forks like Cursor and Windsurf), JetBrains IDEs, Zed, Obsidian and Typora, but it shows as plain text if you open it directly in a browser.
+
+### How do I install it?
+
+In Claude Code, run `/plugin marketplace add intuit/mcp-readiness-audit` and then `/plugin install mcp-readiness-audit@mcp-readiness-audit`. For other tools, run `scripts/install.sh --tool <codex|cursor|gemini|copilot|agents|claude|all>` from a clone of this repo.
+
+### Can I run it in CI and fail a build on the result?
+
+Yes. With `--json` or `--out` the audit never prompts and always writes a parseable `report.json`, so a pipeline can gate on `overall` and `must_violations`. Set thresholds with some tolerance, because `must_violations` is the least stable number between runs. See [Using it in CI](#using-it-in-ci).
+
+### How is the score calculated?
+
+Each rule scores PASS 1, PARTIAL 0.5, FAIL 0 or MANUAL 0, and N/A rules are excluded. Scores are weighted by rule level (MUST counts twice a SHOULD) and by dimension priority, so a MUST failure in security counts far more than a gap in a lower-priority area. See [Scoring](#scoring).
+
+### Does it work for internal servers that are not publicly listed?
+
+Yes. Internal servers are first-class, and no rule requires an internal server to be publicly listed or reachable. Use `--exposure external` to score a server as if it were public, or `--preview-public` to add a not-scored preview of what changes when an internal server goes public.
+
+### Does it run my code or send requests to my server?
+
+No. The audit is static and read-only: it reads files and never runs, builds or imports the audited code or sends requests to the audited server. The files it reads are sent to the model provider behind the tool you run it in, so use a tool and account your organization approves for that code.
+
+### Will I get the same score every time?
+
+Nearly, but not exactly. 22 rules have exact decision procedures and give the same result on every run. Rules that need judgment can move by a few points between runs, so treat a difference of a few points on an unchanged commit as noise. See [Reliability and known limits](#reliability-and-known-limits).
+
+### Is a high score a security certification?
+
+No. An audit is a readiness assessment against this project's rulebook. It is not a security review, a penetration test, a legal opinion or a certification, and items on the manual verification checklist still need a person to confirm them.
 
 ## Repository layout
 

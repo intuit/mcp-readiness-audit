@@ -7,7 +7,8 @@ Copies docs/ into the output directory, then:
   - renders README.md into index.html (the page script no longer has to fetch it to show anything),
   - writes one page per rulebook dimension and one page per rule under rules/,
   - writes sitemap.xml, llms.txt and llms-full.txt (the whole rulebook in one file), a Markdown twin (index.md) next to
-    every page, and title, description, canonical, Open Graph, Twitter card, image and JSON-LD tags.
+    every page, and title, description, canonical, Open Graph, Twitter card, image and JSON-LD tags
+    (SoftwareApplication and FAQPage on the home page, BreadcrumbList on rule pages).
 
 docs/ stays the source: the published site is the output directory, deployed by .github/workflows/pages.yml.
 Needs the `markdown` package (pip install markdown).
@@ -272,15 +273,37 @@ rule as PASS, PARTIAL, FAIL, MANUAL or N/A with <code>file:line</code> evidence.
             f"Open-source audit for Model Context Protocol (MCP) servers and clients: {n_rules} MUST/SHOULD rules "
             "across 14 dimensions (security, OAuth, tool design, CI/CD, observability), with file:line evidence. "
             "Runs in Claude Code, Codex, Cursor, Gemini CLI and Copilot.", 300)
-        schema = {"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": NAME, "url": SITE,
-                  "description": description, "codeRepository": REPO, "license": "https://www.apache.org/licenses/LICENSE-2.0",
-                  "programmingLanguage": "Markdown", "keywords": "MCP, Model Context Protocol, MCP security, MCP server checklist, audit"}
+        version = json.loads((ROOT / "plugin/.claude-plugin/plugin.json").read_text())["version"]
+        schema = [{"@context": "https://schema.org", "@type": ["SoftwareApplication", "SoftwareSourceCode"], "name": NAME,
+                   "url": SITE, "description": description, "codeRepository": REPO, "sameAs": [REPO],
+                   "license": "https://www.apache.org/licenses/LICENSE-2.0", "programmingLanguage": "Markdown",
+                   "applicationCategory": "DeveloperApplication", "softwareVersion": version, "isAccessibleForFree": True,
+                   "author": {"@type": "Organization", "name": "MCP Readiness Audit maintainers", "url": REPO},
+                   "keywords": "MCP, Model Context Protocol, MCP security, MCP server checklist, audit"}]
+        faq = self.faq_schema((ROOT / "README.md").read_text())
+        if faq:
+            schema.append(faq)
         head = self.head("", HOME_TITLE, description, schema)
         doc = self.replace_marked(doc, "head", head)
         doc = self.replace_marked(doc, "content", content)
         doc = doc.replace('id="document-content"', 'id="document-content" data-prerendered="true"', 1)
         page_file.write_text(doc)
         self.write_md(out, "", (ROOT / "README.md").read_text(), "")
+
+    @staticmethod
+    def faq_schema(readme):
+        """FAQPage JSON-LD from the README's "## Frequently asked questions" section (### question, then the answer)."""
+        section = re.search(r"^## Frequently asked questions\n(.*?)(?=^## |\Z)", readme, re.S | re.M)
+        if not section:
+            return None
+        entities = []
+        for block in re.split(r"^### ", section.group(1), flags=re.M)[1:]:
+            question, _, answer = block.partition("\n")
+            text = plain(render(answer.strip()))
+            if question.strip() and text:
+                entities.append({"@type": "Question", "name": question.strip(),
+                                 "acceptedAnswer": {"@type": "Answer", "text": text}})
+        return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": entities} if entities else None
 
     @staticmethod
     def order_like_nav(content, doc):
